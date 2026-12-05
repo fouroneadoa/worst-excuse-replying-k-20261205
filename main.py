@@ -19,7 +19,26 @@ ENTRY = (
 )
 
 
+def validate_single_line(text: str) -> str:
+    """Require the entry to be exactly one line (no newline characters)."""
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    if not text.strip():
+        raise ValueError("entry must not be empty")
+    return text
+
+
+def validate_length_ascii(text: str) -> str:
+    """Require ASCII-only text of at most 280 characters/bytes."""
+    text.encode("ascii")  # raises UnicodeEncodeError on non-ASCII input
+    if len(text) > 280:
+        raise ValueError("entry must be at most 280 characters")
+    return text
+
+
 def main() -> None:
+    validate_single_line(ENTRY)
+    validate_length_ascii(ENTRY)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
         f.write(ENTRY)
